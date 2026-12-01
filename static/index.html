@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Performance Prediction App | ML Powered</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="theme-dark">
+  <div class="app-container">
+    
+    <!-- Top Navigation Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Student Performance <span>Predictor</span></h1>
+          <p class="subtitle">Multi-Target Machine Learning API • Auto-Mode Column Imputation</p>
+        </div>
+      </div>
+
+      <div class="header-status-group">
+        <div class="status-pill mode-status-pill" title="If user leaves any input box empty, the column's mode is automatically placed!">
+          <span class="status-dot pulse-amber"></span>
+          <span class="pill-label">Auto-Mode Imputer:</span>
+          <strong>ACTIVE</strong>
+        </div>
+        <div class="status-pill api-status-pill" id="apiStatusPill">
+          <span class="status-dot pulse-green" id="apiStatusDot"></span>
+          <span id="apiStatusText">Checking API...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <div class="main-layout">
+
+      <!-- Left Column: Input Form & Controls -->
+      <section class="form-section">
+        
+        <!-- Controls & Quick-Action Bar -->
+        <div class="action-card">
+          <div class="action-card-header">
+            <div class="card-title-group">
+              <span class="card-icon">⚡</span>
+              <div>
+                <h2>Input Student Data</h2>
+                <span class="card-subtext">Leaves any input box empty? The column's <strong>mode</strong> value is automatically placed!</span>
+              </div>
+            </div>
+            <div class="action-buttons">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnFillModes" title="Fill all empty input fields with their column mode values">
+                <span>⚡</span> Fill Empty with Mode
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnResetModes" title="Reset all input fields to default column mode values">
+                <span>↺</span> Reset to Modes
+              </button>
+            </div>
+          </div>
+
+          <!-- Sample Profiles Quick Load -->
+          <div class="sample-profiles-bar">
+            <span class="sample-label">Quick Test Profiles:</span>
+            <div class="sample-btn-group">
+              <button type="button" class="sample-chip" data-sample="high">
+                <span class="chip-badge chip-green">A</span> High Achiever (90+)
+              </button>
+              <button type="button" class="sample-chip" data-sample="medium">
+                <span class="chip-badge chip-amber">C</span> Average (68)
+              </button>
+              <button type="button" class="sample-chip" data-sample="low">
+                <span class="chip-badge chip-red">F</span> At Risk (34)
+              </button>
+              <button type="button" class="sample-chip" data-sample="mode">
+                <span class="chip-badge chip-purple">Mode</span> All Columns Mode
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input Form Tabs -->
+        <div class="view-tabs">
+          <button type="button" class="tab-btn active" data-tab="tab-structured">
+            <span>📋</span> Categorized Profile (39 Fields)
+          </button>
+          <button type="button" class="tab-btn" data-tab="tab-raw45">
+            <span>🔢</span> 45 Model Features View
+          </button>
+        </div>
+
+        <!-- Notification / Toast Banner -->
+        <div class="toast-banner" id="toastBanner" style="display: none;">
+          <span class="toast-icon">ℹ️</span>
+          <span class="toast-text" id="toastMessage"></span>
+          <button type="button" class="toast-close" id="toastClose">&times;</button>
+        </div>
+
+        <!-- Tab 1: Structured Fields Form -->
+        <form id="predictionForm" class="tab-content active" data-tab-id="tab-structured">
+          
+          <!-- Category 1: Academic History -->
+          <div class="field-category-card" data-category="academic">
+            <div class="category-header">
+              <div class="category-title">
+                <span class="cat-icon">📚</span>
+                <h3>Academic Baseline & History</h3>
+              </div>
+              <span class="cat-count">7 fields</span>
+            </div>
+            <div class="fields-grid" id="gridAcademic"></div>
+          </div>
+
+          <!-- Category 2: Study Habits -->
+          <div class="field-category-card" data-category="study">
+            <div class="category-header">
+              <div class="category-title">
+                <span class="cat-icon">⏱️</span>
+                <h3>Study Habits & Techniques</h3>
+              </div>
+              <span class="cat-count">10 fields</span>
+            </div>
+            <div class="fields-grid" id="gridStudy"></div>
+          </div>
+
+          <!-- Category 3: Lifestyle & Well-being -->
+          <div class="field-category-card" data-category="lifestyle">
+            <div class="category-header">
+              <div class="category-title">
+                <span class="cat-icon">🧘</span>
+                <h3>Lifestyle, Health & Anxiety</h3>
+              </div>
+              <span class="cat-count">8 fields</span>
+            </div>
+            <div class="fields-grid" id="gridLifestyle"></div>
+          </div>
+
+          <!-- Category 4: Exam Factors -->
+          <div class="field-category-card" data-category="exam">
+            <div class="category-header">
+              <div class="category-title">
+                <span class="cat-icon">📝</span>
+                <h3>Exam Execution & Test Factors</h3>
+              </div>
+              <span class="cat-count">5 fields</span>
+            </div>
+            <div class="fields-grid" id="gridExam"></div>
+          </div>
+
+          <!-- Category 5: Demographics & Background -->
+          <div class="field-category-card" data-category="demographics">
+            <div class="category-header">
+              <div class="category-title">
+                <span class="cat-icon">👤</span>
+                <h3>Demographics & Environment</h3>
+              </div>
+              <span class="cat-count">9 fields</span>
+            </div>
+            <div class="fields-grid" id="gridDemographics"></div>
+          </div>
+
+          <!-- Form Submit Button Bar -->
+          <div class="submit-bar">
+            <button type="submit" class="btn btn-primary btn-large" id="btnPredict">
+              <span class="btn-spinner" id="btnSpinner" style="display: none;"></span>
+              <span class="btn-icon">🔮</span>
+              <span>Predict Student Performance</span>
+            </button>
+            <div class="submit-note">
+              <span>Any empty input will automatically be assigned its column's mode upon submission.</span>
+            </div>
+          </div>
+        </form>
+
+        <!-- Tab 2: Direct 45 Features View -->
+        <div id="tabRaw45" class="tab-content" data-tab-id="tab-raw45" style="display: none;">
+          <div class="field-category-card">
+            <div class="category-header">
+              <div class="category-title">
+                <span class="cat-icon">⚙️</span>
+                <h3>Direct 45 Preprocessed Training Features</h3>
+              </div>
+              <span class="cat-count">45 columns (one-hot & ordinals encoded)</span>
+            </div>
+            <p class="section-desc">
+              These 45 features match the exact inputs to the 4 trained scikit-learn models. Any box left empty automatically receives that feature's mode value.
+            </p>
+            <div class="raw-features-grid" id="rawFeaturesGrid"></div>
+            <div class="submit-bar" style="margin-top: 1.5rem;">
+              <button type="button" class="btn btn-primary btn-large" id="btnPredictRaw">
+                <span class="btn-icon">🔮</span>
+                <span>Predict with 45 Features</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Right Column: Interactive Prediction Results -->
+      <aside class="results-section">
+        
+        <div class="results-card" id="resultsCard">
+          
+          <div class="results-header">
+            <div class="results-title-group">
+              <span class="results-badge">MODEL PREDICTIONS</span>
+              <h2>Performance Forecast</h2>
+            </div>
+            <span class="timestamp" id="predictionTimestamp">Ready for input</span>
+          </div>
+
+          <!-- Mode Auto-Imputation Banner -->
+          <div class="imputation-notice" id="imputationNotice">
+            <div class="imputation-icon">⚡</div>
+            <div class="imputation-info">
+              <strong>Auto-Mode Imputation Active</strong>
+              <p id="imputationNoticeText">When you leave an input box blank, its column mode value is automatically used.</p>
+            </div>
+          </div>
+
+          <!-- Main Result Metric 1: Exam Score -->
+          <div class="metric-card score-card">
+            <div class="metric-header">
+              <span class="metric-label">Predicted Exam Score (Linear Regression)</span>
+              <span class="metric-tag" id="scoreGradeTag">--</span>
+            </div>
+            <div class="score-display-wrapper">
+              <div class="score-number-container">
+                <span class="score-value" id="resExamScore">--</span>
+                <span class="score-max">/ 100</span>
+              </div>
+              <div class="score-bar-wrapper">
+                <div class="score-progress-bar" id="scoreProgressBar" style="width: 0%;"></div>
+              </div>
+            </div>
+            <div class="score-scale-legend">
+              <span class="legend-item"><span class="legend-dot red"></span> &lt; 60 Fail</span>
+              <span class="legend-item"><span class="legend-dot amber"></span> 60-74 Average</span>
+              <span class="legend-item"><span class="legend-dot green"></span> 75-89 Good</span>
+              <span class="legend-item"><span class="legend-dot blue"></span> 90+ Outstanding</span>
+            </div>
+          </div>
+
+          <!-- Results Grid for 3 Logistic Targets -->
+          <div class="logistic-metrics-grid">
+            
+            <!-- Target 2: Pass Status -->
+            <div class="mini-metric-card" id="cardPassStatus">
+              <span class="mini-label">Pass / Fail Status</span>
+              <div class="mini-value-badge" id="resPassStatus">--</div>
+              <div class="confidence-bar-container">
+                <div class="confidence-fill" id="passConfidenceBar" style="width: 0%;"></div>
+              </div>
+              <span class="confidence-text" id="passConfidenceText">Confidence: --%</span>
+            </div>
+
+            <!-- Target 3: Performance Grade -->
+            <div class="mini-metric-card" id="cardGrade">
+              <span class="mini-label">Letter Grade</span>
+              <div class="grade-letter-badge" id="resGradeLetter">--</div>
+              <div class="confidence-bar-container">
+                <div class="confidence-fill" id="gradeConfidenceBar" style="width: 0%;"></div>
+              </div>
+              <span class="confidence-text" id="gradeConfidenceText">Confidence: --%</span>
+            </div>
+
+            <!-- Target 4: Performance Level -->
+            <div class="mini-metric-card" id="cardLevel">
+              <span class="mini-label">Performance Level</span>
+              <div class="mini-value-badge" id="resPerformanceLevel">--</div>
+              <div class="confidence-bar-container">
+                <div class="confidence-fill" id="levelConfidenceBar" style="width: 0%;"></div>
+              </div>
+              <span class="confidence-text" id="levelConfidenceText">Confidence: --%</span>
+            </div>
+
+          </div>
+
+          <!-- Grade Probability Distribution -->
+          <div class="prob-distribution-card">
+            <span class="distribution-title">Grade Distribution Probabilities</span>
+            <div class="distribution-bars" id="gradeDistBars">
+              <div class="dist-row"><span class="dist-grade">A</span><div class="dist-track"><div class="dist-fill" id="distA" style="width: 0%"></div></div><span class="dist-pct" id="distPctA">0%</span></div>
+              <div class="dist-row"><span class="dist-grade">B</span><div class="dist-track"><div class="dist-fill" id="distB" style="width: 0%"></div></div><span class="dist-pct" id="distPctB">0%</span></div>
+              <div class="dist-row"><span class="dist-grade">C</span><div class="dist-track"><div class="dist-fill" id="distC" style="width: 0%"></div></div><span class="dist-pct" id="distPctC">0%</span></div>
+              <div class="dist-row"><span class="dist-grade">D</span><div class="dist-track"><div class="dist-fill" id="distD" style="width: 0%"></div></div><span class="dist-pct" id="distPctD">0%</span></div>
+              <div class="dist-row"><span class="dist-grade">F</span><div class="dist-track"><div class="dist-fill red" id="distF" style="width: 0%"></div></div><span class="dist-pct" id="distPctF">0%</span></div>
+            </div>
+          </div>
+
+          <!-- Imputed Fields Audit Card -->
+          <div class="audit-card" id="auditCard" style="display: none;">
+            <div class="audit-header" id="auditToggle">
+              <div class="audit-title">
+                <span class="audit-icon">⚡</span>
+                <span id="auditCountText">0 fields auto-imputed with column modes</span>
+              </div>
+              <span class="audit-arrow" id="auditArrow">▼</span>
+            </div>
+            <div class="audit-body" id="auditBody" style="display: none;">
+              <ul class="audit-list" id="auditList"></ul>
+            </div>
+          </div>
+
+          <!-- Key Recommendations & Insights -->
+          <div class="recommendations-card" id="recCard">
+            <span class="rec-title">💡 Performance Insights</span>
+            <ul class="rec-list" id="recList">
+              <li>Enter student attributes on the left and click <strong>Predict</strong> to generate insights.</li>
+              <li>Leaving any input box empty will automatically use that column's mode value.</li>
+            </ul>
+          </div>
+
+        </div>
+
+      </aside>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Student Performance Prediction System • Built with FastAPI, Scikit-Learn & Modern UI • Real-Time Automated Mode Imputation</p>
+    </footer>
+
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
